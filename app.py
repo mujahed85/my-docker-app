@@ -41,19 +41,24 @@ demo = gr.Interface(
     inputs=gr.Number(value=10, label="Input value"),
     outputs=gr.JSON(label="Prediction result"),
     title="My FastAPI + Gradio App",
-    description="Interactive UI backed by FastAPI (/health, /predict, /docs).",
+    description="Interactive UI backed by FastAPI (/health, /predict).",
 )
 
-fastapi_app = FastAPI(
-    title="My Docker App",
-    description="A sample FastAPI + Gradio application for Hugging Face Spaces.",
-    version="1.0.0",
-)
-register_api_routes(fastapi_app)
-app = gr.mount_gradio_app(fastapi_app, demo, path="/")
+
+def create_asgi_app() -> FastAPI:
+    """Build the FastAPI ASGI app with Gradio mounted (used by uvicorn/Docker)."""
+    fastapi_app = FastAPI(
+        title="My Docker App",
+        description="A sample FastAPI + Gradio application for Hugging Face Spaces.",
+        version="1.0.0",
+    )
+    register_api_routes(fastapi_app)
+    return gr.mount_gradio_app(fastapi_app, demo, path="/")
 
 
-if __name__ == "__main__":
+if __name__ != "__main__":
+    app = create_asgi_app()
+else:
     launch_kwargs = {
         "server_name": os.environ.get("GRADIO_SERVER_NAME", "0.0.0.0"),
         "prevent_thread_lock": True,
